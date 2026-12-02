@@ -1,0 +1,10 @@
+**Risk of picking 0.06 too early**
+
+| Frozen policy | Mean win rate | Session SD (percentage points) |
+|:--|--:|--:|
+| 0.03 | 34.24% | 9.93 |
+| 0.06 | 38.08% | 8.97 |
+
+![](fig/checkpoint-mean-curves.png){width=740 .nostretch fig-alt="Normal approximations of the two mean win rates. The shaded left tail of the 0.06 curve ends at the 0.03 mean."}
+
+**Paired result.** 0.06 leads by **+3.8 wins per 100** (95% interval −1.2 to +8.9, p = 0.13). 0.03 could catch up with more training.

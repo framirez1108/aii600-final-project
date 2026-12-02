@@ -1,5 +1,6 @@
 ---
-title: "Project title"
+title: "MagicHands deck policy evaluation"
+subtitle: "AII 600 project defense · December 2, 2026"
 format:
   revealjs:
     embed-resources: true
@@ -11,16 +12,118 @@ format:
 
 ## Action
 
-What should be done. Replace this sentence.
+The **Elesh Norn** and **Garnet** decks are named for their **commanders** in *Magic: The Gathering*. A commander is a fixed card the player can access from the start of the game. It often shapes the deck’s strategy.
+
+**Use a genetic algorithm to generate candidate decks.**
+
+Select the best performers and train against a fixed opponent.
+
+```{=html}
+<style>
+  .reveal .action-workflow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25em;
+    list-style: none;
+    margin: 1.25em 0 0;
+    padding: 0;
+    font-size: .75em;
+  }
+  .action-workflow li {
+    position: relative;
+    padding: .55em .45em;
+    border: 2px solid #295b70;
+    border-radius: .35em;
+    background: #e8f2f7;
+    text-align: center;
+  }
+  .action-workflow li:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 2px);
+    width: 1.15em;
+    transform: translateY(-50%);
+    color: #295b70;
+  }
+</style>
+<ol class="action-workflow" aria-hidden="true">
+  <li>Generate candidate decks</li>
+  <li>Select the best performers</li>
+  <li>Train against a fixed opponent</li>
+</ol>
+```
+
+::: notes
+Opening and action · about 40 seconds
+
+We wanted to improve an Elesh Norn deck against a fixed Garnet deck. Each deck takes its name from its commander, which starts in the command zone. We used a genetic algorithm to generate candidate decks, selected the best performers, and trained against the same opponent. [Commander rules](https://magic.wizards.com/en/formats/commander)
+:::
 
 ## Reason
 
-Why, in the decision maker's units. The held-out score in `analysis.ipynb` has to agree with this slide.
+**Learn which cards to change against a specific opponent.**
+
+1. Keep the randomly generated starting deck fixed as **Intact**.
+2. Remove **20 cards** from a copy. Add **100 other valid cards** for a pool of **120**.
+3. Use reinforcement learning to choose **20 cards** for the **80-card core**, with feedback from each game.
+
+![](fig/initial-baseline.png){width=830 fig-alt="Early pilot. The untrained policy won 28 of 99 games (28.3%) and Intact won 29 of 99 (29.3%) on the same seeds."}
+
+::: notes
+Reason · about 60 seconds
+
+Intact is our unchanged starting deck. We take 20 cards out of a copy, add those cards to a pool with 100 other valid cards, and let the model learn which 20 to put back into the 80-card core. Each training game gives the model feedback from playing the same opponent. The goal is to learn replacements that win more often against that opponent.
+
+In the earlier pilot against the same opponent, the untrained policy won 28 of 99 matched games and Intact won 29. That gives us a baseline for judging what the model learns.
+:::
 
 ## Risk
 
-The main risk of the action: a probability or a cost, not the held-out score.
+{{< include data/_defense-risk.qmd >}}
+
+::: notes
+Risk · about 40 seconds
+
+The standard deviations describe how win rates varied across the 30 sessions. An SD of 9.93 percentage points is 0.0993 on the 0-to-1 win-rate scale. The curves show the sampling variation of each mean. The 0.06 curve uses a standard error of 8.97 divided by the square root of 30, or about 1.64 percentage points. Placing the 0.03 mean on that curve gives z = −2.34. The shaded left tail is 0.96%. Under the fitted 0.06 curve, that is the chance its mean across 30 sessions is at or below 34.24%, treating that reference as fixed.
+
+To compare the policies, we used the 30 paired session differences. If the two true means were equal, a gap at least this large in either direction would occur about 13% of the time under the paired t model. The checkpoints have different training lengths. The 0.06 policy leads on average at these checkpoints, and 0.03 could still catch up with more training.
+:::
 
 ## Value
 
-What it is worth to be less wrong, in the units of the loss.
+```{=html}
+<style>
+  .value-summary p {
+    font-size: .72em;
+    line-height: 1.3;
+  }
+  .value-caption {
+    font-size: .66em;
+  }
+</style>
+```
+
+:::: {.columns}
+::: {.column width="68%"}
+![](fig/training-win-rates.png){height=480 .nostretch fig-align="center" fig-alt="Rolling training win rates against revised Garnet. The 0.03 run paused at 6,515 epochs, and the 0.06 run paused at 6,633."}
+
+[0.03 · **6,515 epochs** · 0.06 · **6,633 epochs**]{.value-caption}
+:::
+
+::: {.column .value-summary width="32%"}
+**Current improvement**
+
+0.06 gained **7.1 wins per 100** over Intact in the holdout. Adjusted 95% interval **+2.8 to +11.4**.
+
+**Potential with more training**
+
+Test later checkpoints on fresh matched games to see if the gain grows or 0.03 catches up.
+:::
+::::
+
+::: notes
+The full training chart uses a trailing 300-game average. The lower panel zooms into the continuation with a 100-game window. Both curves fluctuate, and the dotted line shows Intact in the earlier pilot. We paused after 6,515 epochs for 0.03 and 6,633 for 0.06.
+
+We measured the improvement in a separate holdout across 30 paired sessions. The frozen 0.06 policy gained 7.1 wins per 100 over Intact, with an adjusted 95% interval from 2.8 to 11.4. Comparing later checkpoints at the same number of epochs on fresh matched games would help tell us whether the gain grows and whether the ordering changes.
+:::

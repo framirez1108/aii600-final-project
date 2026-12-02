@@ -10,6 +10,7 @@ venv/
 
 data/*
 !data/README.md
+!data/_defense-risk.qmd
 
 *.pt
 *.pth
