@@ -7,4 +7,4 @@
 
 ![](fig/checkpoint-mean-curves.png){width=740 .nostretch fig-alt="Normal approximations of the two mean win rates. The shaded left tail of the 0.06 curve ends at the 0.03 mean."}
 
-**Paired result.** 0.06 leads by **+3.8 wins per 100** (95% interval −1.2 to +8.9, p = 0.13). 0.03 could catch up with more training.
+The paired gap (0.06 minus 0.03) was **+3.8 wins per 100** (95% interval −1.2 to +8.9, p = 0.13). 0.03 could catch up with more training.

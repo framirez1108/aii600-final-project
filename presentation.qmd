@@ -16,7 +16,7 @@ The **Elesh Norn** and **Garnet** decks are named for their **commanders** in *M
 
 **Use a genetic algorithm to generate candidate decks.**
 
-Select the best performers and train against a fixed opponent.
+Select the best-performing decks and train a card-selection policy against a fixed Garnet deck.
 
 ```{=html}
 <style>
@@ -57,25 +57,25 @@ Select the best performers and train against a fixed opponent.
 ::: notes
 Opening and action · about 40 seconds
 
-We wanted to improve an Elesh Norn deck against a fixed Garnet deck. Each deck takes its name from its commander, which starts in the command zone. We used a genetic algorithm to generate candidate decks, selected the best performers, and trained against the same opponent. [Commander rules](https://magic.wizards.com/en/formats/commander)
+We wanted to improve an Elesh Norn deck against revised Garnet. Each deck takes its name from its commander, which starts in the command zone. We generated candidate decks with a genetic algorithm, selected the best performers, and trained against the same opponent. [Commander rules](https://magic.wizards.com/en/formats/commander)
 :::
 
 ## Reason
 
 **Learn which cards to change against a specific opponent.**
 
-1. Keep the randomly generated starting deck fixed as **Intact**.
-2. Remove **20 cards** from a copy. Add **100 other valid cards** for a pool of **120**.
-3. Use reinforcement learning to choose **20 cards** for the **80-card core**, with feedback from each game.
+1. Keep the starting deck unchanged as the **Intact** baseline.
+2. Remove **20 cards** from a copy and combine them with **100 other legal cards** to make a pool of **120**.
+3. Use reinforcement learning to select **20 cards** for the **80-card core** based on game feedback.
 
 ![](fig/initial-baseline.png){width=830 fig-alt="Early pilot. The untrained policy won 28 of 99 games (28.3%) and Intact won 29 of 99 (29.3%) on the same seeds."}
 
 ::: notes
 Reason · about 60 seconds
 
-Intact is our unchanged starting deck. We take 20 cards out of a copy, add those cards to a pool with 100 other valid cards, and let the model learn which 20 to put back into the 80-card core. Each training game gives the model feedback from playing the same opponent. The goal is to learn replacements that win more often against that opponent.
+Intact is the starting deck. We remove 20 cards from a copy and combine them with 100 other legal cards. The policy picks 20 from that pool to complete the 80-card core. Each training game against Garnet gives the policy feedback on those choices.
 
-In the earlier pilot against the same opponent, the untrained policy won 28 of 99 matched games and Intact won 29. That gives us a baseline for judging what the model learns.
+In the earlier pilot against the same opponent, the untrained policy won 28 of 99 matched games and Intact won 29. That shows how the starting policy performed before training.
 :::
 
 ## Risk
@@ -85,9 +85,9 @@ In the earlier pilot against the same opponent, the untrained policy won 28 of 9
 ::: notes
 Risk · about 40 seconds
 
-The standard deviations describe how win rates varied across the 30 sessions. An SD of 9.93 percentage points is 0.0993 on the 0-to-1 win-rate scale. The curves show the sampling variation of each mean. The 0.06 curve uses a standard error of 8.97 divided by the square root of 30, or about 1.64 percentage points. Placing the 0.03 mean on that curve gives z = −2.34. The shaded left tail is 0.96%. Under the fitted 0.06 curve, that is the chance its mean across 30 sessions is at or below 34.24%, treating that reference as fixed.
+The standard deviations describe how much the win rate varied from session to session. The curves show how each mean could vary across repeated sets of 30 sessions. For 0.06, the standard error is 8.97 divided by the square root of 30, or about 1.64 percentage points. Treat the observed 0.03 mean of 34.24% as a fixed point on the 0.06 curve. It sits 2.34 standard errors below the 0.06 mean, with 0.96% of the curve to its left.
 
-To compare the policies, we used the 30 paired session differences. If the two true means were equal, a gap at least this large in either direction would occur about 13% of the time under the paired t model. The checkpoints have different training lengths. The 0.06 policy leads on average at these checkpoints, and 0.03 could still catch up with more training.
+The policy comparison uses all 30 paired session differences. Under the paired t model, if the true means were equal, a gap at least this large in either direction would occur about 13% of the time. The paired interval includes zero. The checkpoints also trained for different numbers of epochs, and 0.03 could still catch up.
 :::
 
 ## Value
@@ -114,16 +114,16 @@ To compare the policies, we used the 30 paired session differences. If the two t
 ::: {.column .value-summary width="32%"}
 **Current improvement**
 
-0.06 gained **7.1 wins per 100** over Intact in the holdout. Adjusted 95% interval **+2.8 to +11.4**.
+In the holdout, 0.06 gained **7.1 wins per 100** over Intact (adjusted 95% interval **+2.8 to +11.4**).
 
 **Potential with more training**
 
-Test later checkpoints on fresh matched games to see if the gain grows or 0.03 catches up.
+Compare later checkpoints at the same epoch on fresh matched games to see whether the gain grows or 0.03 catches up.
 :::
 ::::
 
 ::: notes
-The full training chart uses a trailing 300-game average. The lower panel zooms into the continuation with a 100-game window. Both curves fluctuate, and the dotted line shows Intact in the earlier pilot. We paused after 6,515 epochs for 0.03 and 6,633 for 0.06.
+The upper panel shows the full training run using 300-game rolling averages. The lower panel shows the later part of training using 100-game rolling averages. The dotted line is Intact's win rate in the earlier pilot. The runs paused after 6,515 epochs for 0.03 and 6,633 for 0.06.
 
-We measured the improvement in a separate holdout across 30 paired sessions. The frozen 0.06 policy gained 7.1 wins per 100 over Intact, with an adjusted 95% interval from 2.8 to 11.4. Comparing later checkpoints at the same number of epochs on fresh matched games would help tell us whether the gain grows and whether the ordering changes.
+We measured the gain in a separate evaluation that scheduled 3,600 games across four arms. Against Intact, the frozen 0.06 policy gained 7.1 wins per 100 across 30 paired sessions, with an adjusted 95% interval from 2.8 to 11.4. Testing both policies again at the same epoch would help us see whether 0.03 catches up.
 :::

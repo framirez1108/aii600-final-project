@@ -320,7 +320,7 @@ def slide_content(result=None):
         "**Risk of picking 0.06 too early**\n\n"
         + "\n".join(rows)
         + '\n\n![](fig/checkpoint-mean-curves.png){width=740 .nostretch fig-alt="Normal approximations of the two mean win rates. The shaded left tail of the 0.06 curve ends at the 0.03 mean."}\n\n'
-        f"**Paired result.** 0.06 leads by **{signed(paired['mean'])} wins per 100** "
+        f"The paired gap (0.06 minus 0.03) was **{signed(paired['mean'])} wins per 100** "
         f"(95% interval {signed(lower)} to {signed(upper)}, p = {p_value:.2f}). "
         "0.03 could catch up with more training."
     )
