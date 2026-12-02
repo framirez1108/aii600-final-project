@@ -53,7 +53,7 @@ Tick every line that the pushed `main` covers. A line you cannot tick needs one 
 - [x] Names and GitHub usernames are in `README.md`.
 - [ ] A group reached `main` through pull requests, and each request names a `decisions.md` entry. This is a solo project.
 - [x] `requirements.txt` pins the packages, and `.python-version` is the interpreter that ran the notebook. An R project uses `renv.lock` instead, which records the R version.
-- [ ] The `data` release holds the data files, or `data/README.md` gives the command that downloads them from the source. Each file has a SHA-256 there, and the notebook checks it. The notebook on `main` was run from the top and committed with its outputs. Secrets and fitted weights are not in git. The completed notebook and checksummed extract were verified locally. The submission route remains to be confirmed.
+- [x] The [`data` release](https://github.com/framirez1108/aii600-final-project/releases/tag/data) contains the evaluation extract, checksum, and pilot report. [`data/README.md`](data/README.md) explains how to download and verify them. The notebook on `main` was run from the top and committed with its outputs. The Git history excludes secrets and fitted weights.
 - [x] The split entry in `decisions.md` records the cutoff date, or the seed and the fraction.
 
 ## Disclosure
