@@ -94,36 +94,59 @@ The policy comparison uses all 30 paired session differences. Under the paired t
 
 ```{=html}
 <style>
-  .value-summary p {
-    font-size: .72em;
-    line-height: 1.3;
+  .reveal .value-charts {
+    display: grid;
+    grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+    gap: .5em;
+    align-items: start;
   }
-  .value-caption {
+  .reveal .value-chart p {
+    margin: 0;
+  }
+  .reveal .value-chart img {
+    display: block;
+    width: 100%;
+    max-height: 408px;
+    object-fit: contain;
+    margin: 0;
+  }
+  .reveal .value-caption {
+    display: block;
+    font-size: .57em;
+    text-align: center;
+  }
+  .reveal .value-summary p {
+    margin: .42em 0;
     font-size: .66em;
+    line-height: 1.25;
   }
 </style>
 ```
 
-:::: {.columns}
-::: {.column width="68%"}
-![](fig/training-win-rates.png){height=480 .nostretch fig-align="center" fig-alt="Rolling training win rates against revised Garnet. The 0.03 run paused at 6,515 epochs, and the 0.06 run paused at 6,633."}
+:::: {.value-charts}
+::: {.value-chart}
+![](fig/training-win-rates.png){.nostretch fig-alt="Rolling training win rates against revised Garnet. The 0.03 run paused at 6,515 epochs, and the 0.06 run paused at 6,633."}
 
 [0.03 · **6,515 epochs** · 0.06 · **6,633 epochs**]{.value-caption}
 :::
 
-::: {.column .value-summary width="32%"}
-**Current improvement**
+::: {.value-chart}
+![](fig/value-four-arm.png){.nostretch fig-alt="Win rates by session for Intact, Frozen 0.03, Frozen 0.06, and uniform random on the 878 seeds scored by all four. Each mean is labeled with its z-score relative to the Intact mean, measured in Intact standard errors."}
 
-In the holdout, 0.06 gained **7.1 wins per 100** over Intact (adjusted 95% interval **+2.8 to +11.4**).
-
-**Potential with more training**
-
-Compare later checkpoints at the same epoch on fresh matched games to see whether the gain grows or 0.03 catches up.
+[z uses Intact’s standard error of **1.53 pp**.]{.value-caption}
 :::
 ::::
+
+::: {.value-summary}
+**Current improvement.** On the **885** primary matched seeds, 0.06 gained **7.1 wins per 100** over Intact (adjusted 95% interval **+2.8 to +11.4**).
+
+**Potential with more training.** Compare later checkpoints at the same epoch on fresh matched games.
+:::
 
 ::: notes
 The upper panel shows the full training run using 300-game rolling averages. The lower panel shows the later part of training using 100-game rolling averages. The dotted line is Intact's win rate in the earlier pilot. The runs paused after 6,515 epochs for 0.03 and 6,633 for 0.06.
 
-We measured the gain in a separate evaluation that scheduled 3,600 games across four arms. Against Intact, the frozen 0.06 policy gained 7.1 wins per 100 across 30 paired sessions, with an adjusted 95% interval from 2.8 to 11.4. Testing both policies again at the same epoch would help us see whether 0.03 catches up.
+The right chart uses the 878 seeds scored by all four arms. To get each z-score, subtract the Intact mean of 30.87% and divide by Intact's standard error of 1.53 percentage points. The scores show where the observed averages sit on the Intact reference scale.
+
+The primary comparison uses 885 seeds scored by Intact and both frozen policies. On that sample, 0.06 gained 7.1 wins per 100, with an adjusted paired 95% interval from 2.8 to 11.4. Testing both policies again at the same epoch would help us see whether 0.03 catches up.
 :::

@@ -301,6 +301,55 @@ def write_checkpoint_comparison(result):
     fig.savefig(ROOT / "fig" / "checkpoint-mean-curves.png", dpi=165)
 
 
+def write_four_arm_value(result):
+    from matplotlib.figure import Figure
+    from matplotlib.ticker import MaxNLocator, PercentFormatter
+    from numpy import linspace
+
+    arms = (
+        ("intact", "Intact", "#3b6b65"),
+        ("0.03", "Frozen 0.03", "#19589d"),
+        ("0.06", "Frozen 0.06", "#a34318"),
+        ("uniform", "Uniform random", "#6956a0"),
+    )
+    baseline = result["rates"]["intact"]
+    sessions = result["sessions"]
+    offsets = linspace(-0.17, 0.17, len(sessions))
+    fig = Figure(figsize=(5.8, 3.65))
+    ax = fig.subplots()
+    fig.subplots_adjust(left=0.235, right=0.735, bottom=0.185, top=0.76)
+    fig.text(0.025, 0.96, "Four-arm holdout", fontsize=15, weight="bold", va="top")
+    fig.text(0.025, 0.875, f"{len(sessions)} sessions · {result['matched']} matched seeds",
+             fontsize=10, color="#475c6b", va="top")
+    ax.axvline(baseline["mean"], color=arms[0][2], linestyle="--", linewidth=1.3)
+    for row, (arm, _, color) in enumerate(arms):
+        rates = [session["rates"][arm] for session in sessions]
+        center = result["rates"][arm]["mean"]
+        ax.scatter(rates, row + offsets, s=14, color=color, alpha=0.42, linewidths=0)
+        ax.scatter(center, row, s=64, marker="D", color=color, edgecolor="white",
+                   linewidth=1.0, zorder=3)
+        z = (center - baseline["mean"]) / baseline["se"] if baseline["se"] else None
+        z_label = "—" if z is None else f"{z:+.2f}".replace("+0.00", "0.00").replace("-", "−")
+        ax.text(1.13, row, f"{center:.2%}", transform=ax.get_yaxis_transform(),
+                ha="center", va="center", fontsize=11)
+        ax.text(1.365, row, z_label, transform=ax.get_yaxis_transform(),
+                ha="center", va="center", fontsize=11, weight="bold", color=color)
+    for x, label in ((1.13, "Mean"), (1.365, "z vs Intact")):
+        ax.text(x, 1.02, label, transform=ax.transAxes, ha="center", va="bottom",
+                fontsize=10, color="#475c6b")
+    ax.set(yticks=range(len(arms)), yticklabels=[label for _, label, _ in arms],
+           ylim=(len(arms) - 0.5, -0.5), xlabel="Session win rate")
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
+    ax.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    ax.tick_params(axis="both", labelsize=10, length=0, pad=5)
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.grid(axis="x", color="#e1e8ec")
+    ax.set_axisbelow(True)
+    fig.text(0.025, 0.025, "Dots show sessions. Diamonds show means.", fontsize=9,
+             color="#475c6b")
+    fig.savefig(ROOT / "fig" / "value-four-arm.png", dpi=185)
+
+
 def slide_content(result=None):
     if result is None:
         return {
@@ -392,6 +441,8 @@ def main():
         write_pilot_baseline()
     if result is not None:
         write_checkpoint_comparison(result)
+        if "uniform" in payload:
+            write_four_arm_value(summarize(payload, payload["uniform"]["games"]))
     for name, content in slide_content(result).items():
         (DATA / f"_defense-{name}.qmd").write_text(content + "\n", encoding="utf-8")
     os.environ["AII600_PREVIEW"] = "1" if options.preview else "0"
